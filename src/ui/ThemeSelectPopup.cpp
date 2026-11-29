@@ -44,7 +44,7 @@ bool ThemeSelectPopup::setup(std::string const& value) {
     );
 
     m_mainLayer->addChildAtPosition(scrlLayer, Anchor::Center);
-    scrlLayer->addChildAtPosition(scrl, Anchor::BottomLeft);
+    scrlLayer->addChildAtPosition(scrl, Anchor::Center);
 
     auto scrollbar = Scrollbar::create(scrl);
     m_mainLayer->addChildAtPosition(

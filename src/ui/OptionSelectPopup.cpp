@@ -45,7 +45,7 @@ bool OptionSelectPopup::setup(std::string const& value) {
     );
 
     m_mainLayer->addChildAtPosition(scrlLayer, Anchor::Center);
-    scrlLayer->addChildAtPosition(m_scrl, Anchor::BottomLeft);
+    scrlLayer->addChildAtPosition(m_scrl, Anchor::Center);
 
     auto scrollbar = Scrollbar::create(m_scrl);
     m_mainLayer->addChildAtPosition(
@@ -162,7 +162,7 @@ void OptionSelectPopup::refreshLayout() {
     for (size_t i = 0; i < m_optionStrs.size(); i++) {
 
         auto testMenu = CCLayerColor::create(ccColor4B(0, 0, static_cast<GLubyte>(m_optionStrs[i].isPreset ? 17 : 0), static_cast<GLubyte>(i % 2 ? 130 : 90)));
-        testMenu->setContentSize({m_mainLayer->getContentSize().width, 50.f});
+        testMenu->setContentSize({m_scrl->getContentSize().width, 50.f});
         testMenu->ignoreAnchorPointForPosition(false);
         
         // std::string tmdName = tmd.name;
