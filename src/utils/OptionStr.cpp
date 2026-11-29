@@ -670,6 +670,8 @@ void loadDefaults(bool fullReset) {
         mod->setSavedValue<bool>("opt-0-music-offset", false);
         mod->setSavedValue<bool>("opt-0-music-loop", true);
         mod->setSavedValue<bool>("opt-0-shuffling", false);
+        mod->setSavedValue<float>("opt-0-speed-portal-scale", 1.0f);
+        mod->setSavedValue<float>("opt-0-grav-portal-scale", 1.0f);
     }
 
     mod->setSavedValue<bool>("ack-disclaimer", "true");

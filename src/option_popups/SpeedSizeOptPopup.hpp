@@ -26,6 +26,7 @@ protected:
     CCLabelBMFont* m_tTypeSelected;
     CCLabelBMFont* m_speedDiffSelected;
     CCMenu* m_schangesMenu;
+    geode::TextInput* m_speedScaleInput = nullptr;
 
     uint8_t m_sspeedIndex = mod->getSavedValue<uint8_t>("opt-0-starting-speed");
     uint8_t m_maxSpeedIndex = mod->getSavedValue<uint8_t>("opt-0-maximum-speed");
@@ -34,6 +35,7 @@ protected:
     uint8_t m_cspeedIndexLen = static_cast<uint8_t>(JFPGen::StartingSizeLabel.size());
     uint8_t m_speedChangesData = mod->getSavedValue<uint8_t>("opt-0-speed-changes");
     bool m_changingSpeed = mod->getSavedValue<bool>("opt-0-using-speed-changes");
+    float m_speedPortalScale = JFPGen::getSavedPortalScale("opt-0-speed-portal-scale");
 
     uint8_t m_ssizeIndex = mod->getSavedValue<uint8_t>("opt-0-starting-size");
     uint8_t m_ssizeIndexLen = static_cast<uint8_t>(JFPGen::StartingSizeLabel.size());

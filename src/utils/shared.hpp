@@ -3,6 +3,7 @@
 #include <Geode/Geode.hpp>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // Sets up the JFP directories and copies .jfpt files to the themes directory
@@ -50,6 +51,23 @@ extern const std::map<int, std::string> StartingSizeLabel;
 extern const std::map<int, std::string> MusicSourceLabel;
 extern const std::map<int, std::string> SizeTransitionsLabel;
 extern const std::map<int, std::string> JFPBiomeLabel;
+
+inline constexpr float kMinPortalScale = 0.2f;
+inline constexpr float kMaxPortalScale = 5.0f;
+inline constexpr float kPortalScaleStep = 0.1f;
+
+float clampPortalScale(float scale);
+float getSavedPortalScale(std::string_view key);
+float parsePortalScale(std::string_view str, float fallback = 1.0f);
+std::string formatPortalScale(float scale);
+geode::TextInput* createPortalScaleRow(
+    cocos2d::CCNode* parent,
+    const char* labelText,
+    float initialScale,
+    cocos2d::CCPoint position,
+    float menuScale,
+    std::string const& inputID
+);
 
 }  // namespace JFPGen
 

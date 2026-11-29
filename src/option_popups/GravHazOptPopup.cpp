@@ -75,7 +75,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     portalsMenu->addChild(portalsLA);
     portalsMenu->addChild(m_portalDiffSelected);
     portalsMenu->addChild(portalsRA);
-    portalsMenu->setPosition({20.f, 235.f});
+    portalsMenu->setPosition({20.f, 237.f});
     portalsMenu->setAnchorPoint({0, 0.5});
     portalsMenu->setScale(0.5f);
     portalsMenu->updateLayout();
@@ -102,7 +102,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     );
     m_fakesMenu->addChild(fakesTxt);
     m_fakesMenu->addChild(fakesChk);
-    m_fakesMenu->setPosition({20.f, 210.f});
+    m_fakesMenu->setPosition({20.f, 214.f});
     m_fakesMenu->setScale(0.41f);
     m_fakesMenu->setAnchorPoint({0, 0.5});
     m_fakesMenu->updateLayout();
@@ -127,7 +127,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     );
     udMenu->addChild(udTxt);
     udMenu->addChild(udChk);
-    udMenu->setPosition({210.f, 210.f});
+    udMenu->setPosition({210.f, 214.f});
     udMenu->setScale(0.41f);
     udMenu->setAnchorPoint({0, 0.5});
     udMenu->updateLayout();
@@ -162,7 +162,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     m_pInputsMenu->addChild(pInputsLA);
     m_pInputsMenu->addChild(m_portalInputSelected);
     m_pInputsMenu->addChild(pInputsRA);
-    m_pInputsMenu->setPosition({20.f, 185.f});
+    m_pInputsMenu->setPosition({20.f, 191.f});
     m_pInputsMenu->setAnchorPoint({0, 0.5});
     m_pInputsMenu->setScale(0.5f);
     m_pInputsMenu->updateLayout();
@@ -190,7 +190,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     );
     m_pwsMenu->addChild(pwsTxt);
     m_pwsMenu->addChild(pwsChk);
-    m_pwsMenu->setPosition({20.f, 160.f});
+    m_pwsMenu->setPosition({20.f, 168.f});
     m_pwsMenu->setScale(0.41f);
     m_pwsMenu->setAnchorPoint({0, 0.5});
     m_pwsMenu->updateLayout();
@@ -202,8 +202,17 @@ bool GravHazOptPopup::setup(std::string const& value) {
     m_mainLayer->addChild(m_pInputsMenu);
     m_mainLayer->addChild(m_pwsMenu);
 
+    m_gravScaleInput = JFPGen::createPortalScaleRow(
+        m_mainLayer,
+        "Gravity Portal Scale:",
+        m_gravPortalScale,
+        {20.f, 143.f},
+        0.45f,
+        "jfpopt-grav-portal-scale"_spr
+    );
+
     auto secondTitle = CCLabelBMFont::create("Hazard Options", "goldFont.fnt");
-    secondTitle->setPosition({200.f, 130.f});
+    secondTitle->setPosition({200.f, 117.f});
     secondTitle->setScale(0.7f);
     m_mainLayer->addChild(secondTitle);
 
@@ -247,7 +256,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     spikesMenu->addChild(spikesLA);
     spikesMenu->addChild(m_spikeWavesizeSelected);
     spikesMenu->addChild(spikesRA);
-    spikesMenu->setPosition({20.f, 100.f});
+    spikesMenu->setPosition({20.f, 93.f});
     spikesMenu->setAnchorPoint({0, 0.5});
     spikesMenu->setScale(0.5f);
     spikesMenu->updateLayout();
@@ -274,7 +283,7 @@ bool GravHazOptPopup::setup(std::string const& value) {
     );
     fuzzMenu->addChild(fuzzTxt);
     fuzzMenu->addChild(fuzzChk);
-    fuzzMenu->setPosition({20.f, 75.f});
+    fuzzMenu->setPosition({20.f, 70.f});
     fuzzMenu->setScale(0.41f);
     fuzzMenu->setAnchorPoint({0, 0.5});
     fuzzMenu->updateLayout();
@@ -308,6 +317,11 @@ void GravHazOptPopup::save() {
     mod->setSavedValue<bool>("opt-0-remove-portals-in-spams", m_portalsWithinSpams);
     mod->setSavedValue<uint8_t>("opt-0-grav-portals-diff", m_gpIndex);
     mod->setSavedValue<uint8_t>("opt-0-portal-input-types", m_piIndex);
+    if (m_gravScaleInput) {
+        m_gravPortalScale = JFPGen::parsePortalScale(m_gravScaleInput->getString(), m_gravPortalScale);
+        m_gravScaleInput->setString(JFPGen::formatPortalScale(m_gravPortalScale));
+    }
+    mod->setSavedValue<float>("opt-0-grav-portal-scale", m_gravPortalScale);
 
     mod->setSavedValue<bool>("opt-0-using-corridor-spikes", m_spikesToggled);
     mod->setSavedValue<bool>("opt-0-corridor-fuzz", m_fuzzToggled);
@@ -407,7 +421,8 @@ void GravHazOptPopup::onInfo(CCObject*) {
         "<co>Fake Portals</c>: Spawn portals not of the opposite gravity\n- Dependent on <cp>Gravity Portals</c>\n\n"
         "<cb>Start Upside Down</c>: Adds a yellow portal to the corridor's entrance\n\n"
         "<cg>Allowed Input Types</c>: Allows only generating certain gameplay situations, such as holding into portals or falling into portals\n- Dependent on <cp>Gravity Portals</c>\n\n"
-        "<cy>Spawn Within Spams</c>: Unchecking prevents portals from appearing inside long spam corridors. Good to turn off in Unrestricted CR\n- Dependent on <cp>Gravity Portals</c>\n\n\n"
+        "<cy>Spawn Within Spams</c>: Unchecking prevents portals from appearing inside long spam corridors. Good to turn off in Unrestricted CR\n- Dependent on <cp>Gravity Portals</c>\n\n"
+        "<cj>Gravity Portal Scale</c>: Size of the starting gravity portal (1.0 = GD default, 0.2 - 5.0) and scale multiplier for corridor gravity portals\n\n\n"
         "#### Options controlling hazards (spikes)\n\n"
         "<cp>Corridor Spikes</c>: Enables spike spawning on corridor sides. Defaults to both bigwave and miniwave, but allows targeting either.\n\n"
         "<co>Fuzzy Spikes</c>: Enables fuzz";

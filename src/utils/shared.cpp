@@ -1,5 +1,6 @@
 // Copyright 2025 GDSRWave
 #include <fmt/core.h>
+#include <algorithm>
 #include <cmath>
 #include <asp/fs.hpp>
 #include <map>
@@ -345,5 +346,106 @@ const std::map<std::string, std::string> defaultKbank = {
     {"kA21", "0"},
     {"kA11", "0"}
 };
+
+namespace JFPGen {
+
+float clampPortalScale(float scale) {
+    if (!std::isfinite(scale)) return 1.0f;
+    return std::clamp(scale, kMinPortalScale, kMaxPortalScale);
+}
+
+float getSavedPortalScale(std::string_view key) {
+    auto* mod = Mod::get();
+    std::string keyStr(key);
+    if (!mod->hasSavedValue(keyStr)) return 1.0f;
+    return clampPortalScale(mod->getSavedValue<float>(keyStr));
+}
+
+float parsePortalScale(std::string_view str, float fallback) {
+    auto first = str.find_first_not_of(" \t\r\n");
+    if (first == std::string_view::npos) return clampPortalScale(fallback);
+    auto last = str.find_last_not_of(" \t\r\n");
+    std::string cleaned(str.substr(first, last - first + 1));
+    std::replace(cleaned.begin(), cleaned.end(), ',', '.');
+    if (cleaned == ".") return clampPortalScale(fallback);
+
+    auto parsed = geode::utils::numFromString<float>(cleaned);
+    if (!parsed) return clampPortalScale(fallback);
+    return clampPortalScale(*parsed);
+}
+
+std::string formatPortalScale(float scale) {
+    std::string out = fmt::format("{:.2f}", clampPortalScale(scale));
+    if (out.size() > 3 && out.back() == '0' && out[out.size() - 2] != '.') {
+        out.pop_back();
+    }
+    return out;
+}
+
+static void stepPortalScale(CCMenuItemSpriteExtra* btn, float delta) {
+    auto* input = typeinfo_cast<geode::TextInput*>(btn->getUserObject());
+    if (!input) return;
+    float current = parsePortalScale(input->getString(), 1.0f);
+    // Round to hundredths after stepping so binary floats stay crisp across repeated clicks.
+    float next = clampPortalScale(std::round((current + delta) * 100.f) / 100.f);
+    input->setString(formatPortalScale(next));
+}
+
+geode::TextInput* createPortalScaleRow(
+    CCNode* parent,
+    const char* labelText,
+    float initialScale,
+    CCPoint position,
+    float menuScale,
+    std::string const& inputID
+) {
+    auto* menu = CCMenu::create();
+    auto* label = CCLabelBMFont::create(labelText, "bigFont.fnt");
+
+    auto* input = TextInput::create(95.f, "1.0", "bigFont.fnt");
+    input->setID(inputID);
+    input->setCommonFilter(CommonFilter::UFloat);
+    input->setMaxCharCount(5);
+    input->setAlignment(Label::Alignment::Center);
+    input->setString(formatPortalScale(initialScale));
+    input->setFocusCallback([rawInput = input](TextInput::FocusState state) {
+        if (state == TextInput::FocusState::Unfocused) {
+            rawInput->setString(formatPortalScale(parsePortalScale(rawInput->getString(), 1.0f)));
+        }
+    });
+
+    auto* decSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+    decSpr->setScale(0.7f);
+    auto* decBtn = CCMenuItemExt::createSpriteExtra(decSpr, [](CCMenuItemSpriteExtra* btn) {
+        stepPortalScale(btn, -kPortalScaleStep);
+    });
+    decBtn->setUserObject(input);
+
+    auto* incSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+    incSpr->setFlipX(true);
+    incSpr->setScale(0.7f);
+    auto* incBtn = CCMenuItemExt::createSpriteExtra(incSpr, [](CCMenuItemSpriteExtra* btn) {
+        stepPortalScale(btn, kPortalScaleStep);
+    });
+    incBtn->setUserObject(input);
+
+    menu->setLayout(RowLayout::create()
+        ->setGap(15.f)
+        ->setAxisAlignment(AxisAlignment::Start)
+    );
+    menu->addChild(label);
+    menu->addChild(decBtn);
+    menu->addChild(input);
+    menu->addChild(incBtn);
+    menu->setPosition(position);
+    menu->setAnchorPoint({0.f, 0.5f});
+    menu->setScale(menuScale);
+    menu->updateLayout();
+
+    parent->addChild(menu);
+    return input;
+}
+
+}  // namespace JFPGen
 
 #endif  // JFP_CONSTANTS_CPP

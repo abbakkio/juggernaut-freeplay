@@ -22,6 +22,7 @@ protected:
     CCMenu* m_fakesMenu;
     CCMenu* m_pInputsMenu;
     CCMenu* m_pwsMenu;
+    geode::TextInput* m_gravScaleInput = nullptr;
 
     CCLabelBMFont* m_spikeWavesizeSelected;
 
@@ -33,6 +34,7 @@ protected:
     bool m_fakesToggled = mod->getSavedValue<bool>("opt-0-fake-grav-portals");
     bool m_upsideDownToggled = mod->getSavedValue<bool>("opt-0-grav-portal-start");
     bool m_portalsWithinSpams = mod->getSavedValue<bool>("opt-0-remove-portals-in-spams");
+    float m_gravPortalScale = JFPGen::getSavedPortalScale("opt-0-grav-portal-scale");
 
     uint8_t m_spIndex = mod->getSavedValue<uint8_t>("opt-0-spike-placement-types");
     uint8_t m_spIndexLen = static_cast<uint8_t>(JFPGen::PlacementBySizeLabel.size());

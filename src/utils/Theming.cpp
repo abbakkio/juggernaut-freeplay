@@ -1029,6 +1029,8 @@ std::string parseTheme(const std::string& name, const JFPGen::LevelData& ldata) 
         }
     }
 
+    const float speedPortalScale = JFPGen::getSavedPortalScale("opt-0-speed-portal-scale");
+    const float gravPortalScale = JFPGen::getSavedPortalScale("opt-0-grav-portal-scale");
     auto& corridorBlocksSize = overrideBankS["corridorblock"].standard;
     auto& corridorBlocksFillSize = overrideBankS["corridorblock-fill"].standard;
     for (int i = 0; i < biome.segments.size(); i++) {
@@ -1102,7 +1104,7 @@ std::string parseTheme(const std::string& name, const JFPGen::LevelData& ldata) 
                 for (const auto& block : bucket->blocks) {
                     std::string parsed = parseAddBlock(
                         block, xP, yP,
-                        biome.options.maxHeight, biome.options.minHeight, passedCH, false, rPdeg, scaleP);
+                        biome.options.maxHeight, biome.options.minHeight, passedCH, false, rPdeg, scaleP * gravPortalScale);
                     if (!parsed.empty()) {
                         themeGen += parsed;
                     }
@@ -1163,7 +1165,7 @@ std::string parseTheme(const std::string& name, const JFPGen::LevelData& ldata) 
             int spY = seg.coords.second + passedCH/2 + 14 * (seg.y_swing == 1 ? -1 : 1);
             if (mini && seg.y_swing == 1) spY -= 30;
             int spR = (mini ? 63.435 : 45) * -seg.y_swing;
-            float speedFactor = (mini ? 0.3 : 0.5) * (passedCH / 60.0);
+            float speedFactor = (mini ? 0.3 : 0.5) * (passedCH / 60.0) * speedPortalScale;
 
             auto speedBank = overrideBankS["speed-05x"];
             if (seg.options.speedChange == JFPGen::SpeedChange::Speed1x) {

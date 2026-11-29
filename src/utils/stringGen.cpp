@@ -142,11 +142,14 @@ std::string jfpNewStringGen(LevelData ldata) {
 
     uint32_t startingDist = Mod::get()->getSavedValue<uint32_t>("opt-0-starting-dist");
     int scXoff = Mod::get()->getSavedValue<int>("opt-0-starting-sc-x", -90);
+    const float speedPortalScale = getSavedPortalScale("opt-0-speed-portal-scale");
+    const float gravPortalScale = getSavedPortalScale("opt-0-grav-portal-scale");
 
     std::string levelBuildSeg2 = fmt::format(
-        "1,{speedID},2,{sd_1},3,165,13,1,57,915,64,1,67,1;",
+        "1,{speedID},2,{sd_1},3,165,13,1,32,{scale},57,915,64,1,67,1;",
         fmt::arg("speedID", convertSpeed(ldata.biomes[0].options.startingSpeed)),
-        fmt::arg("sd_1", static_cast<int>(startingDist) + scXoff)
+        fmt::arg("sd_1", static_cast<int>(startingDist) + scXoff),
+        fmt::arg("scale", speedPortalScale)
     );
     const bool cornerPieces = Mod::get()->getSavedValue<bool>("opt-0-add-corner-pieces");
     const bool hideIcon = Mod::get()->getSavedValue<bool>("opt-0-hide-icon");
@@ -166,7 +169,8 @@ std::string jfpNewStringGen(LevelData ldata) {
         : corridorHeight;
     bool spikeSide = false;
 
-    int currentCH = biome.options.startingMini ? corridorHeightM : corridorHeight;
+    const int startingCH = biome.options.startingMini ? corridorHeightM : corridorHeight;
+    int currentCH = startingCH;
 
     if (opts.startingMini) {
         if ((!overrideBankS["start"].mini.active || overrideBankS["start"].mini.keep) &&
@@ -322,7 +326,8 @@ std::string jfpNewStringGen(LevelData ldata) {
                 fmt::arg("xP", xP),
                 fmt::arg("yP", yP),
                 fmt::arg("rPdeg", rPdeg),
-                fmt::arg("scale", scaleP));
+                // Preserve unscaled scaleP for any coinciding size portal below.
+                fmt::arg("scale", scaleP * gravPortalScale));
             level += portalBuild;
         }
 
@@ -393,7 +398,7 @@ std::string jfpNewStringGen(LevelData ldata) {
             int spY = y + currentCH/2 + 14 * (seg.y_swing == 1 ? -1 : 1);
             if (mini && seg.y_swing == 1) spY -= 30;
             int spR = (mini ? 63.435 : 45) * -seg.y_swing;
-            float speedFactor = (mini ? 0.32 : 0.5) * (currentCH / 60.0) * (speedID == 200 ? 1.27 : 1.0);
+            float speedFactor = (mini ? 0.32 : 0.5) * (currentCH / 60.0) * (speedID == 200 ? 1.27 : 1.0) * speedPortalScale;
             level += fmt::format("1,{speedID},2,{x},3,{y},6,{r},32,{factor},57,909,64,1,67,1;",
                     fmt::arg("speedID", speedID),
                     fmt::arg("x", x - 14),
@@ -578,11 +583,10 @@ std::string jfpNewStringGen(LevelData ldata) {
 
     // Upside-Start
     if (biome.options.startingGravity) {
-        double portalFactor = (static_cast<double>(currentCH) / 60.0) * 1.414;
-        int portalNormal = currentCH / 10;
-        int portalPos = currentCH / 4;
+        int portalNormal = startingCH / 10;
+        int portalPos = startingCH / 4;
         int xP, yP;
-        float rPdeg, scaleP;
+        float rPdeg;
         bool startingMini = biome.options.startingMini;
 
         xP = 285 - portalNormal + portalPos;
@@ -592,14 +596,13 @@ std::string jfpNewStringGen(LevelData ldata) {
             xP += 15;
         }
         rPdeg = startingMini ? 26.565 : 45;
-        scaleP = portalFactor / 2.5;
-        if (currentCH > 60) scaleP *= 0.85;
 
+        // Apply gravPortalScale directly (1.0 = standard GD portal size) so Big and Mini starts match.
         std::string portalBuild = fmt::format("1,11,2,{xP},3,{yP},6,{rPdeg},32,{scale},57,913,64,1,67,1;",
             fmt::arg("xP", xP),
             fmt::arg("yP", yP),
             fmt::arg("rPdeg", rPdeg),
-            fmt::arg("scale", scaleP));
+            fmt::arg("scale", gravPortalScale));
         level += portalBuild;
     }
     // Mini start

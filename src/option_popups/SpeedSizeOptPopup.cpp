@@ -117,7 +117,7 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
     cspeedMenu->addChild(cspeedLA);
     cspeedMenu->addChild(m_speedDiffSelected);
     cspeedMenu->addChild(cspeedRA);
-    cspeedMenu->setPosition({20.f, 195.f});
+    cspeedMenu->setPosition({20.f, 197.f});
     cspeedMenu->setScale(0.41);
     cspeedMenu->setAnchorPoint({0, 0.5});
     cspeedMenu->updateLayout();
@@ -149,7 +149,7 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
         m_schangesMenu->addChild(minSpeedItem);
     }
 
-    m_schangesMenu->setPosition({20.f, 165.f});
+    m_schangesMenu->setPosition({20.f, 169.f});
     m_schangesMenu->setAnchorPoint({0, 0.5});
     m_schangesMenu->setScale(0.6f);
     m_schangesMenu->updateLayout();
@@ -159,8 +159,17 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
     m_mainLayer->addChild(cspeedMenu);
     m_mainLayer->addChild(m_schangesMenu);
 
+    m_speedScaleInput = JFPGen::createPortalScaleRow(
+        m_mainLayer,
+        "Speed Portal Scale:",
+        m_speedPortalScale,
+        {20.f, 141.f},
+        0.45f,
+        "jfpopt-speed-portal-scale"_spr
+    );
+
     auto secondTitle = CCLabelBMFont::create("Wave Size Options", "goldFont.fnt");
-    secondTitle->setPosition({200.f, 130.f});
+    secondTitle->setPosition({200.f, 116.f});
     secondTitle->setScale(0.7f);
     m_mainLayer->addChild(secondTitle);
 
@@ -183,7 +192,7 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
     );
     csizeMenu->addChild(csizeTxt);
     csizeMenu->addChild(csizeChk);
-    csizeMenu->setPosition({225.f, 105.f});
+    csizeMenu->setPosition({225.f, 92.f});
     csizeMenu->setScale(0.41f);
     csizeMenu->setAnchorPoint({0, 0.5});
     csizeMenu->updateLayout();
@@ -218,7 +227,7 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
     ssizeMenu->addChild(ssizeLA);
     ssizeMenu->addChild(m_ssizeSelected);
     ssizeMenu->addChild(ssizeRA);
-    ssizeMenu->setPosition({20.f, 105.f});
+    ssizeMenu->setPosition({20.f, 92.f});
     ssizeMenu->setAnchorPoint({0, 0.5});
     ssizeMenu->setScale(0.41f);
     ssizeMenu->updateLayout();
@@ -256,7 +265,7 @@ bool SpeedSizeOptPopup::setup(std::string const& value) {
     tTypeMenu->addChild(tTypeLA);
     tTypeMenu->addChild(m_tTypeSelected);
     tTypeMenu->addChild(tTypeRA);
-    tTypeMenu->setPosition({20.f, 80.f});
+    tTypeMenu->setPosition({20.f, 68.f});
     tTypeMenu->setAnchorPoint({0, 0.5});
     tTypeMenu->setScale(0.41f);
     tTypeMenu->updateLayout();
@@ -294,6 +303,11 @@ void SpeedSizeOptPopup::save() {
     mod->setSavedValue<uint8_t>("opt-0-starting-size", m_ssizeIndex);
     mod->setSavedValue<uint8_t>("opt-0-size-transition-type", m_tTypeIndex);
     mod->setSavedValue<uint8_t>("opt-0-speed-changes-diff", m_cspeedIndex);
+    if (m_speedScaleInput) {
+        m_speedPortalScale = JFPGen::parsePortalScale(m_speedScaleInput->getString(), m_speedPortalScale);
+        m_speedScaleInput->setString(JFPGen::formatPortalScale(m_speedPortalScale));
+    }
+    mod->setSavedValue<float>("opt-0-speed-portal-scale", m_speedPortalScale);
 }
 
 void SpeedSizeOptPopup::onToggle(CCObject* object) {
@@ -398,7 +412,8 @@ void SpeedSizeOptPopup::onInfo(CCObject*) {
         "#### Options controlling gameplay speed\n\n"
         "<cp>Starting Speed</c>: Controls initial speed present at the corridor entrance\n\n"
         "<co>Speed Changes</c>: Enables speed changes in JFP, with 3 spawning difficulties available\n\n"
-        "<cb>Selected Speeds</c>: Speed changes that can spawn in JFP (multi-select)\n- Dependent on <co>Speed Changes</c>\n\n\n"
+        "<cb>Selected Speeds</c>: Speed changes that can spawn in JFP (multi-select)\n- Dependent on <co>Speed Changes</c>\n\n"
+        "<cj>Speed Portal Scale</c>: Size of the starting speed portal (1.0 = GD default, 0.2 - 5.0) and scale multiplier for corridor speed portals\n\n\n"
         "#### Options controlling wave size\n\n"
         "<cp>Start As</c>: The size (big or miniwave) at which the JFP corridors start\n\n"
         "<cg>Spawn Size Portals</c>: Enables size portal spawning in JFP\n\n"
